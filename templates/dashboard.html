@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Office Dashboard{% endblock %}
+{% block content %}
+<section class="dashboard-hero">
+  <div class="dashboard-hero-copy">
+    <p class="dashboard-kicker"><span></span>OFFICE DASHBOARD <b>/</b> OVERVIEW</p>
+    <h1>Welcome back, {{ user.first_name|default:user.username }}.</h1>
+    <p class="dashboard-hero-description">Your workday, attendance, and team activity at a glance.</p>
+  </div>
+  <div class="dashboard-hero-tools">
+    <div class="dashboard-date-card">
+      <span>Today</span>
+      <strong>{{ today|date:"D, d M" }}</strong>
+      <small>{{ today|date:"Y" }}</small>
+    </div>
+    {% if is_superior %}
+    <a class="btn create-user-button" href="{% url 'user_management' %}">
+      <span aria-hidden="true">+</span> Create new user
+    </a>
+    {% endif %}
+  </div>
+</section>
+<div class="dashboard-section-heading">
+  <div><span>YOUR WORKSPACE</span><h2>Quick access</h2></div>
+  <span class="dashboard-live-label"><span></span>Ready for today</span>
+</div>
+<section class="home-action-grid" aria-label="Quick access">
+  <a class="home-action-card" href="{% url 'profile' %}">
+    <span class="home-action-icon">P</span>
+    <span class="home-action-copy"><strong>My profile</strong><small>Personal details and avatar</small></span>
+    <span class="home-action-arrow" aria-hidden="true">→</span>
+  </a>
+  <a class="home-action-card" href="{% url 'notifications' %}">
+    <span class="home-action-icon">N</span>
+    <span class="home-action-copy"><strong>Notifications</strong><small>Updates for your account</small></span>
+    <span class="home-action-arrow" aria-hidden="true">→</span>
+  </a>
+  <a class="home-action-card" href="{% url 'password_change' %}">
+    <span class="home-action-icon">S</span>
+    <span class="home-action-copy"><strong>Account security</strong><small>Change your password</small></span>
+    <span class="home-action-arrow" aria-hidden="true">→</span>
+  </a>
+</section>
+{% if total_employees is not None %}
+<div class="dashboard-section-heading overview-heading">
+  <div><span>WORKFORCE</span><h2>Today's overview</h2></div>
+  <span class="dashboard-live-label"><span></span>Live metrics</span>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><span>Active employees</span><strong>{{ active_employees }}</strong></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><span>Present today</span><strong>{{ present_today }}</strong></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><span>Absent today</span><strong>{{ absent_today }}</strong></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><span>Pending leave</span><strong>{{ pending_leave }}</strong></div></div>
+</div>
+<div class="card department-card"><div class="card-body p-4"><div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h5 mb-0">Department distribution</h2><span class="department-total">{{ total_employees }} people</span></div>
+  <div class="department-list">{% for row in departments %}
+  <div class="department-row">
+    <div class="department-row-label"><span>{{ row.department__name|default:"Unassigned" }}</span><strong>{{ row.total }}</strong></div>
+    <progress class="department-progress" value="{{ row.total }}" max="{{ total_employees }}" aria-label="{{ row.department__name|default:'Unassigned' }}: {{ row.total }} employees"></progress>
+  </div>
+  {% empty %}<p class="text-muted mb-0">No employee data yet. Add employee records to see the workforce distribution.</p>{% endfor %}</div>
+</div></div>
+{% else %}
+<div class="dashboard-section-heading overview-heading">
+  <div><span>YOUR DAY</span><h2>Today's overview</h2></div>
+  <span class="dashboard-live-label"><span></span>Personal snapshot</span>
+</div>
+<div class="row g-3">
+  <div class="col-md-4"><div class="stat-card"><span>Today attendance</span><strong>{% if today_attendance %}{{ today_attendance.status|title }}{% else %}Not recorded{% endif %}</strong></div></div>
+  <div class="col-md-4"><div class="stat-card"><span>Work reports</span><strong>{{ assigned_tasks }}</strong></div></div>
+  <div class="col-md-4"><div class="stat-card"><span>Leave balance</span><strong>{{ leave_balance }}</strong></div></div>
+</div>
+{% endif %}
+{% endblock %}

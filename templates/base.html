@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Office Dashboard{% endblock %}</title>
+  <link rel="icon" href="/static/images/office_dashboard.ico" sizes="any">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/css/app.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+{% if user.is_authenticated %}
+<aside class="sidebar">
+  <div class="brand">
+    <a class="brand-home" href="{% url 'dashboard' %}" aria-label="Office Dashboard home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" focusable="false">
+          <rect x="3" y="3" width="34" height="34" rx="11"></rect>
+          <path d="M11 11h7v7h-7zm11 0h7v7h-7zM11 22h7v7h-7zm11 0h7v7h-7z"></path>
+        </svg>
+      </span>
+      <span class="brand-name"><span class="brand-title">Office</span><span class="brand-subtitle">Dashboard</span></span>
+    </a>
+    <button class="sidebar-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation"></button>
+  </div>
+  <nav class="nav flex-column" id="primary-navigation">
+    <a class="nav-link" href="{% url 'dashboard' %}" aria-label="Dashboard" title="Dashboard" data-short="D"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>Dashboard</a>
+    {% if user.is_superuser and user.username == 'Ashwathama' or user.role == 'hr_manager' or user.role == 'office_manager' %}
+    <a class="nav-link" href="{% url 'employee_list' %}" aria-label="Employees" title="Employees" data-short="E"{% if request.resolver_match.url_name == 'employee_list' %} aria-current="page"{% endif %}>Employees</a>
+    {% endif %}
+    <a class="nav-link" href="{% url 'attendance' %}" aria-label="Attendance" title="Attendance" data-short="A"{% if request.resolver_match.url_name == 'attendance' %} aria-current="page"{% endif %}>Attendance</a>
+    <a class="nav-link" href="{% url 'work' %}" aria-label="Daily Work" title="Daily Work" data-short="W"{% if request.resolver_match.url_name == 'work' %} aria-current="page"{% endif %}>Daily Work</a>
+    <a class="nav-link" href="{% url 'leave' %}" aria-label="Leave Management" title="Leave Management" data-short="L"{% if request.resolver_match.url_name == 'leave' %} aria-current="page"{% endif %}>Leave Management</a>
+    <a class="nav-link" href="{% url 'notifications' %}" aria-label="Notifications" title="Notifications" data-short="N"{% if request.resolver_match.url_name == 'notifications' %} aria-current="page"{% endif %}>Notifications {% if unread_notifications %}<span class="badge text-bg-danger">{{ unread_notifications }}</span>{% endif %}</a>
+    <a class="nav-link" href="{% url 'profile' %}" aria-label="Edit profile" title="Edit profile" data-short="P"{% if request.resolver_match.url_name == 'profile' %} aria-current="page"{% endif %}>Edit profile</a>
+    <a class="nav-link" href="{% url 'password_change' %}" aria-label="Change password" title="Change password" data-short="C"{% if request.resolver_match.url_name == 'password_change' %} aria-current="page"{% endif %}>Change password</a>
+    {% if user.is_superuser and user.username == 'Ashwathama' %}
+    <a class="nav-link" href="{% url 'user_management' %}" aria-label="Manage users" title="Manage users" data-short="U"{% if request.resolver_match.url_name == 'user_management' %} aria-current="page"{% endif %}>Manage users</a>
+    <a class="nav-link" href="{% url 'switch_employee_account' %}" aria-label="Switch account" title="Switch account" data-short="S"{% if request.resolver_match.url_name == 'switch_employee_account' %} aria-current="page"{% endif %}>Switch account</a>
+    {% endif %}
+    {% if user.is_superuser and user.username == 'Ashwathama' or user.role == 'auditor' or user.role == 'hr_manager' %}
+    <a class="nav-link" href="{% url 'audit_list' %}" aria-label="Audit Logs" title="Audit Logs" data-short="U"{% if request.resolver_match.url_name == 'audit_list' %} aria-current="page"{% endif %}>Audit Logs</a>
+    {% endif %}
+  </nav>
+  <form method="post" action="{% url 'logout' %}" class="p-3">
+    {% csrf_token %}
+    {% if user.is_superuser and user.username == 'Ashwathama' %}
+    <button class="btn btn-outline-light w-100 sign-out" type="submit" aria-label="Sign out of superior account" title="Sign out of superior account">Sign out (Superior)</button>
+    {% else %}
+    <button class="btn btn-outline-light w-100 sign-out" type="submit" aria-label="Sign out" title="Sign out">Sign out</button>
+    {% endif %}
+  </form>
+</aside>
+<button class="sidebar-backdrop" type="button" aria-label="Close navigation menu"></button>
+{% endif %}
+<main class="{% if user.is_authenticated %}main-content{% else %}login-main{% endif %}">
+  {% if user.is_authenticated %}
+  <div class="topbar">
+    <div class="topbar-actions">
+      <a class="profile-action" href="{% url 'profile' %}" aria-label="Edit profile for {{ user.get_full_name|default:user.username }}" title="Edit profile">
+        <span class="profile-circle">{% include "accounts/avatar.html" with profile_user=user %}</span>
+        <span class="profile-action-copy"><strong>{{ user.get_full_name|default:user.username }}</strong><small>Edit profile</small></span>
+      </a>
+      <form method="post" action="{% url 'logout' %}" class="topbar-logout">
+        {% csrf_token %}<button class="btn btn-outline-light" type="submit" aria-label="Log out">Log out</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+  {% if request.session.impersonator_user_id %}
+  <div class="impersonation-banner">
+    <div><strong>Employee account mode</strong><span>Signed in as {{ user.get_full_name|default:user.username }}. Superior: {{ request.session.impersonator_username }}.</span></div>
+    <form method="post" action="{% url 'stop_employee_account' %}">
+      {% csrf_token %}<button class="btn btn-sm btn-outline-light" type="submit">Return to superior account</button>
+    </form>
+  </div>
+  {% endif %}
+  {% if messages %}
+  <div class="message-stack">
+    {% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>{% endfor %}
+  </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% if user.is_authenticated %}
+<script>
+  const sidebar = document.querySelector(".sidebar");
+  const sidebarToggle = document.querySelector(".sidebar-toggle");
+  const sidebarBackdrop = document.querySelector(".sidebar-backdrop");
+  const setSidebarOpen = (open) => {
+    sidebar.classList.toggle("is-open", open);
+    sidebarToggle.setAttribute("aria-expanded", String(open));
+    sidebarToggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    sidebarBackdrop.setAttribute("aria-hidden", String(!open));
+  };
+  sidebarToggle.addEventListener("click", () => setSidebarOpen(!sidebar.classList.contains("is-open")));
+  sidebarBackdrop.addEventListener("click", () => setSidebarOpen(false));
+  sidebar.querySelectorAll(".nav-link").forEach((link) => link.addEventListener("click", () => setSidebarOpen(false)));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setSidebarOpen(false);
+  });
+</script>
+{% endif %}
+</body>
+</html>

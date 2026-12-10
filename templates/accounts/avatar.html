@@ -1,0 +1,9 @@
+{% if profile_user.avatar %}
+<img class="avatar-image" src="{{ profile_user.avatar.url }}" alt="">
+{% elif profile_user.avatar_choice and profile_user.avatar_choice != "photo" %}
+<span class="avatar-cartoon avatar-cartoon--{{ profile_user.avatar_choice }}" role="img" aria-label="Animated {{ profile_user.get_avatar_choice_display }} avatar">
+  {% include "accounts/cartoon_avatar_art.html" with avatar_choice=profile_user.avatar_choice %}
+</span>
+{% else %}
+{% include "accounts/initials_avatar.html" with profile_user=profile_user %}
+{% endif %}

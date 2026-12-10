@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Sign in - Office Dashboard{% endblock %}
+{% block content %}
+<div class="login-shell">
+  <section class="login-story" aria-label="Office Dashboard">
+    <div class="login-story-brand">
+      <span class="login-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" focusable="false">
+          <rect x="3" y="3" width="34" height="34" rx="11"></rect>
+          <path d="M11 11h7v7h-7zm11 0h7v7h-7zM11 22h7v7h-7zm11 0h7v7h-7z"></path>
+        </svg>
+      </span>
+      <span class="login-brand-name"><strong>Office Dashboard</strong><small>Workplace operations</small></span>
+    </div>
+    <div class="login-story-copy">
+      <p class="login-story-kicker"><span></span>ONE CONNECTED WORKSPACE</p>
+      <h2>A clearer view<br>of your workday.</h2>
+      <p>Bring people, attendance, and everyday operations together in one calm, focused space.</p>
+    </div>
+    <div class="login-preview" aria-hidden="true">
+      <div class="login-preview-topbar">
+        <div class="login-preview-heading"><span class="login-preview-mark">OD</span><span><strong>Workspace</strong><small>Operations overview</small></span></div>
+        <span class="login-preview-live"><i></i>READY</span>
+      </div>
+      <div class="login-preview-metrics">
+        <div class="login-preview-metric"><span class="preview-line preview-line-short"></span><i class="preview-block"></i><b></b></div>
+        <div class="login-preview-metric"><span class="preview-line preview-line-mid"></span><i class="preview-block preview-block-tall"></i><b></b></div>
+        <div class="login-preview-metric"><span class="preview-line preview-line-long"></span><i class="preview-block preview-block-small"></i><b></b></div>
+      </div>
+      <div class="login-preview-chart">
+        <div class="login-preview-chart-heading"><span class="preview-line preview-line-mid"></span><span class="preview-line preview-line-short"></span></div>
+        <div class="login-preview-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <div class="login-story-footer"><span>OFFICE DASHBOARD</span><span>PEOPLE <i></i> PROGRESS <i></i> OPERATIONS</span></div>
+  </section>
+  <section class="login-form-panel" aria-labelledby="login-title">
+    <div class="login-form-content">
+      <div class="login-form-heading">
+        <p>WELCOME BACK</p>
+        <h1 id="login-title">Sign in</h1>
+        <span>Enter your account details to continue.</span>
+      </div>
+    <form method="post">
+      {% csrf_token %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="mb-3"><label class="form-label" for="{{ form.username.id_for_label }}">Username</label>{{ form.username }}</div>
+      <div class="mb-4"><label class="form-label" for="{{ form.password.id_for_label }}">Password</label>{{ form.password }}</div>
+      <button class="btn btn-primary w-100 login-submit" type="submit"><span>Sign in</span><span aria-hidden="true">→</span></button>
+    </form>
+    <div class="login-create-account">
+      <p>New to the workspace?</p>
+      <a class="btn login-create-link" href="{% url 'user_management' %}">
+        <span class="login-create-copy"><strong>Create new user</strong><small>Superior administrator access required</small></span>
+        <span class="login-create-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+    </div>
+    <p class="login-security-note"><span aria-hidden="true">●</span> Your account is protected by secure sign-in.</p>
+  </section>
+  </div>
+{% endblock %}

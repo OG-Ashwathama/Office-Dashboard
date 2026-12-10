@@ -1,0 +1,12 @@
+Django>=5.2,<6.0
+djangorestframework
+celery
+redis
+psycopg[binary]
+python-dotenv
+Pillow
+pyotp
+qrcode
+reportlab
+openpyxl
+django-ratelimit

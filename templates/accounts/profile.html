@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Edit profile - Office Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <p class="text-uppercase small mb-2">Account settings</p>
+  <h1 class="h3 mb-1">Edit profile</h1>
+  <p class="text-muted mb-0">Update your contact details and personal information.</p>
+</div>
+<section class="profile-avatar-card">
+  <div class="profile-avatar-preview">{% include "accounts/avatar.html" with profile_user=user %}</div>
+  <div>
+    <h2 class="h6 mb-1">Profile avatar</h2>
+    <p class="text-muted mb-0">Upload a profile image below, or use your generated initials avatar.</p>
+  </div>
+</section>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <section class="card h-100">
+        <div class="card-body p-4">
+          <h2 class="h5 mb-4">Account details</h2>
+          {% for field in user_form %}
+          {% if field.name != "avatar" and field.name != "avatar_choice" %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          {% endif %}
+          {% endfor %}
+          <div class="mb-4">
+            <label class="form-label" for="{{ user_form.avatar.id_for_label }}">{{ user_form.avatar.label }}</label>
+            {{ user_form.avatar }}
+            {% if user_form.avatar.help_text %}<div class="form-text">{{ user_form.avatar.help_text }}</div>{% endif %}
+            {% for error in user_form.avatar.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          <section class="avatar-picker">
+            <div class="avatar-picker-heading">
+              <h3 class="h6 mb-1">Animated cartoon avatars</h3>
+              <p class="text-muted small mb-0">{{ user_form.avatar_choice.help_text }}</p>
+            </div>
+            <div class="avatar-choice-grid" role="radiogroup" aria-label="Choose a profile avatar">
+              {% for choice in user_form.avatar_choice %}
+              {% if choice.choice_value != "photo" or user.avatar %}
+              <label class="avatar-option" for="{{ choice.id_for_label }}">
+                {{ choice.tag }}
+                <span class="avatar-option-art">
+                  {% if choice.choice_value and choice.choice_value != "photo" %}
+                  <span class="avatar-cartoon avatar-cartoon--{{ choice.choice_value }}" aria-hidden="true">
+                    {% include "accounts/cartoon_avatar_art.html" with avatar_choice=choice.choice_value %}
+                  </span>
+                  {% elif choice.choice_value == "photo" %}
+                  <img class="avatar-image" src="{{ user.avatar.url }}" alt="">
+                  {% else %}
+                  {% include "accounts/initials_avatar.html" with profile_user=user %}
+                  {% endif %}
+                </span>
+                <span class="avatar-option-label">{{ choice.choice_label }}</span>
+              </label>
+              {% endif %}
+              {% endfor %}
+            </div>
+            {% for error in user_form.avatar_choice.errors %}<div class="text-danger small mt-2">{{ error }}</div>{% endfor %}
+          </section>
+        </div>
+      </section>
+    </div>
+    {% if employee_form %}
+    <div class="col-lg-6">
+      <section class="card h-100">
+        <div class="card-body p-4">
+          <h2 class="h5 mb-4">Personal details</h2>
+          {% for field in employee_form %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+    {% endif %}
+  </div>
+  {% if user_form.non_field_errors %}<div class="alert alert-danger mt-3">{{ user_form.non_field_errors }}</div>{% endif %}
+  {% if employee_form and employee_form.non_field_errors %}<div class="alert alert-danger mt-3">{{ employee_form.non_field_errors }}</div>{% endif %}
+  <div class="d-flex gap-2 mt-4">
+    <button class="btn btn-primary" type="submit">Save changes</button>
+    <a class="btn btn-outline-light" href="{% url 'dashboard' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

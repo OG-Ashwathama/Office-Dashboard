@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Add employee{% endblock %}
+{% block content %}
+<div class="page-header"><h1 class="h3">Add employee</h1></div>
+<div class="card"><div class="card-body"><form method="post" enctype="multipart/form-data">{% csrf_token %}
+<div class="row g-3">{% for field in form %}<div class="col-md-6"><label class="form-label">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}</div>{% endfor %}</div>
+<div class="mt-4"><button class="btn btn-primary">Create employee</button><a class="btn btn-outline-secondary" href="{% url 'employee_list' %}">Cancel</a></div>
+</form></div></div>
+{% endblock %}

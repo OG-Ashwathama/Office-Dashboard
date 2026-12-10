@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Attendance{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between"><div><h1 class="h3">Attendance</h1><p class="text-muted">{{ today }}</p></div>
+<div class="d-flex gap-2"><form method="post" action="{% url 'check_in' %}">{% csrf_token %}<button class="btn btn-success">Check in</button></form><form method="post" action="{% url 'check_out' %}">{% csrf_token %}<button class="btn btn-outline-primary">Check out</button></form></div></div>
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Employee</th><th>Shift</th><th>Status</th><th>Check in</th><th>Check out</th><th>Hours</th></tr></thead><tbody>
+{% for record in records %}<tr><td>{{ record.employee.full_name }}</td><td>{{ record.shift.name }}</td><td>{{ record.get_status_display }}</td><td>{{ record.check_in|default:"-" }}</td><td>{{ record.check_out|default:"-" }}</td><td>{{ record.working_minutes|default:"0" }} min</td></tr>{% empty %}<tr><td colspan="6" class="text-center text-muted py-5">No attendance records for today</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

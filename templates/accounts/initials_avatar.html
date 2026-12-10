@@ -1,0 +1,3 @@
+<span class="avatar-generated" role="img" aria-label="Generated avatar for {{ profile_user.get_full_name|default:profile_user.username }}">
+  <span aria-hidden="true">{% if profile_user.first_name and profile_user.last_name %}{{ profile_user.first_name|first|upper }}{{ profile_user.last_name|first|upper }}{% else %}{{ profile_user.first_name|default:profile_user.last_name|default:profile_user.username|slice:":2"|upper }}{% endif %}</span>
+</span>
